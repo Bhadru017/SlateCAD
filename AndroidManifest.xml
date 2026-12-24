@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.slatedraft.tablet" android:versionCode="4" android:versionName="0.4.0">
+    package="com.slatedraft.tablet" android:versionCode="5" android:versionName="0.4.1">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>

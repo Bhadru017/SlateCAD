@@ -31,6 +31,7 @@
   <section id="startup">
     <img class="cabinet" src="plc.svg" alt="PLC panel with a connected operator station, remote I/O and field instruments">
     <div class="support">
+      <button data-act="resume" id="resume" hidden>Resume drawing</button>
       <button data-act="pending" id="pendingStart" hidden>Pending saves</button>
       <button data-panel="credits">Credits</button>
       <button data-panel="help" title="Help"><i data-icon="help"></i></button>
@@ -71,6 +72,7 @@
 <div id="shade" hidden></div>
 <aside id="files" class="panel" hidden>
   <h2>Drawing</h2>
+  <button data-act="home"><i data-icon="brandHome"></i>Start</button>
   <button data-act="panels"><i data-icon="fit"></i><span id="panels">Hide editor panels</span></button>
   <button data-act="new"><i data-icon="new"></i>New metric drawing</button>
   <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
@@ -104,20 +106,16 @@
   <p><strong>Open DWG</strong> creates an editable DXF working copy on this device. The editor tab shows the working name. Use <strong>Save DWG</strong> to export your edits to a new DWG. The editor’s own Save button saves DXF. An unsaved indicator can remain after a DWG export.</p>
   <p><strong>Drawing compatibility</strong> depends on the file. External references, fonts, 3D solids, custom objects and dynamic blocks can change or be lost. Review the copy before using it. DWG files are limited to 32 MiB and their working DXF to 128 MiB.</p>
   <p><strong>Save DXF</strong> keeps an editable backup. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
-  <button data-panel="credits"><i data-icon="credits"></i>Credits and licenses</button>
+  <button data-panel="credits"><i data-icon="credits"></i>Credits</button>
+  <button data-act="notices"><i data-icon="export"></i>Save legal notices</button>
 </aside>
 <aside id="credits" class="panel" hidden>
   <h2>Credits <button data-act="close" aria-label="Close credits">×</button></h2>
-  <div class="creditBrand"><img src="cad_lite.svg" width="42" height="42" alt=""><b>CAD Lite</b><span>0.4.0</span></div>
+  <div class="creditBrand"><img src="cad_lite.svg" width="42" height="42" alt=""><b>CAD Lite</b><span>0.4.1</span></div>
   <p>Created by <strong>Bhadran</strong></p>
   <p>© 2026 Bhadran. All rights reserved.</p>
   <p class="meta">This notice covers CAD Lite’s original design, branding and Android integration.</p>
-  <hr>
-  <h3>Third-party licenses</h3>
-  <p>The CADCraft 0.22.1 editor and apartment plan are © 2026 ArtCraft Team and CADCraft contributors. The DWG converter uses craft-dwg and acadrust 0.6.9. These components retain their respective licenses.</p>
-  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Attributions</button><button data-doc="dwg">DWG licenses</button></div>
 </aside>
-<aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="credits">Back</button></h2><pre></pre></aside>
 <form id="entry" hidden>
   <button type="button" data-act="close" aria-label="Close">×</button>
   <button type="button" id="switchInput">ABC</button>

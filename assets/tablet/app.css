@@ -1,7 +1,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;color-scheme:dark;background:#09182b;color:#eef6fd;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;--mint:#50f1ca;--line:#314456;--surface:#152432}
 [hidden]{display:none!important}
-header,footer,#tools,#entry,#legal{display:flex;align-items:center;gap:5px}
+header,footer,#tools,#entry{display:flex;align-items:center;gap:5px}
 header,footer{flex:none;position:relative;background:#09182b;min-width:0;padding:5px 10px;z-index:1}
 header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line)}
 button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;border:0;min-width:44px;min-height:44px;white-space:nowrap;background:transparent;border-radius:9px;color:#e2edf7;font:600 14px system-ui;padding:0 11px;touch-action:manipulation}
@@ -25,9 +25,9 @@ button.accent{color:#0c2a26;background:var(--mint)}.accent:active{filter:brightn
 h2{font-size:16px;font-weight:650;margin:0;display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 10px}h2 button{font-size:20px;background:#233546}
 hr{border:none;border-top:1px solid var(--line);margin:6px 8px}
 #more{inset:auto 10px 58px auto;min-width:0;width:min(92vw,430px)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px}.grid button,#legal button{background:#203648}
-#help,#terms{left:auto;right:10px;width:min(96vw,510px);padding:12px 18px 20px}#help h2,#terms h2{padding:0;position:sticky;top:-12px;background:var(--surface)}
-strong,code{color:var(--mint)}#legal{flex-wrap:wrap}.meta{font-size:12px;color:#9fb6c9}#legal button,#terms button{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px}.grid button{background:#203648}
+#help{left:auto;right:10px;width:min(96vw,510px);padding:12px 18px 20px}#help h2{padding:0;position:sticky;top:-12px;background:var(--surface)}
+strong,code{color:var(--mint)}.meta{font-size:12px;color:#9fb6c9}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.55;user-select:text;-webkit-user-select:text}
 #entry{z-index:4;position:fixed;inset:auto 0 0;background:#10202e;border-top:1px solid var(--line);padding:7px;gap:8px}
 #entry input{min-width:0;flex:1;height:46px;font:16px monospace;color:white;background:#1c3041;outline:none;border:1px solid var(--mint);border-radius:10px;padding:0 12px;user-select:text;-webkit-user-select:text}

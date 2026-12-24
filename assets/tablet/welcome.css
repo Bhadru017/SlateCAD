@@ -19,6 +19,7 @@
 .support{display:flex;gap:4px;align-items:center;position:absolute;right:3%;top:3%}
 .support button{color:#b9ccdf;font-weight:500}
 .support #pendingStart{color:#ffd485}
+.support #resume{color:var(--mint);background:#153d46}
 .welcome{margin:auto 0 auto 8%;width:clamp(261px,30vw,438px);padding:18px 0}
 .welcome h1{
  display:flex;align-items:center;gap:.23em;letter-spacing:-.056em;line-height:1.08;
@@ -47,8 +48,6 @@
 }
 #credits{width:min(470px,94vw);max-height:94vh;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px 23px}
 #credits h2{position:sticky;top:-16px;background:var(--surface);padding:4px 0 8px;font-size:19px}
-#credits h3{font-size:15px;margin:1.25em 0 .5em}
-#credits hr{margin:0}
 .creditBrand{display:flex;align-items:center;gap:10px;margin:14px 0 16px}
 .creditBrand b{font-size:24px;letter-spacing:-1px}
 .creditBrand span{font-size:13px;color:#adc5d9;margin-left:auto}
@@ -64,11 +63,20 @@
  .cabinet{width:55%;height:82%;top:54%}
 }
 @media(max-width:560px){
+ .support{gap:0}
+ .support button{padding:0 6px;font-size:12px}
+ .support #resume{min-height:36px}
+ .support:has(#resume:not([hidden])) #pendingStart:not([hidden]){display:none}
  .welcome{margin-left:4%;width:47%}
  .cabinet{width:48%;right:0}
  .welcome h1{font-size:8vw}
  .startbuttons button,#retry button{padding:0 10px}
  .examples button{padding:0 2px;font-size:12px}
+}
+@media(max-height:350px) and (min-width:441px) and (max-width:680px){
+ .support:has(#resume:not([hidden])){top:0}
+ .support:has(#resume:not([hidden])) button{padding:0 6px;font-size:12px}
+ .support:has(#resume:not([hidden])) #pendingStart{display:none}
 }
 @media(max-height:300px){.examples{margin-top:2px}.examples h2{display:none}.welcome h1{font-size:32px;margin-bottom:10px}.welcome{padding:4px 0}}
 @media(max-width:440px),(max-height:250px){

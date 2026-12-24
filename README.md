@@ -1,18 +1,20 @@
 # CAD Lite for Android phones and tablets
 
-Version 0.4.0 · Electrical and instrumentation drafting
+Version 0.4.1 · Electrical and instrumentation drafting
 
 ![CAD Lite home screen](play/CAD-Lite-welcome.png)
 
-[Download the Android APK](https://github.com/Bhadru017/SlateCAD/releases/download/v0.4.0/CAD-Lite-0.4.0.apk) · [Release notes and checksum](https://github.com/Bhadru017/SlateCAD/releases/tag/v0.4.0)
+[Download the Android APK](https://github.com/Bhadru017/SlateCAD/releases/download/v0.4.1/CAD-Lite-0.4.1.apk) · [Release notes and checksum](https://github.com/Bhadru017/SlateCAD/releases/tag/v0.4.1)
 
 Open DWG and DXF drawings for offline editing and export DWG copies. The landscape workspace supports touch, stylus and mouse input, including pen drafting on the Xiaomi Pad 8 Pro.
 
 ## Install and open
 
-1. Save open drawings. Open **CAD-Lite-0.4.0.apk** on your Android device and choose Install or Update. In BlueStacks use **Install APK** and select the same file. Keep the previous app installed to retain pending copies.
+1. Save open drawings. Open **CAD-Lite-0.4.1.apk** on your Android device and choose Install or Update. In BlueStacks use **Install APK** and select the same file. Keep the previous app installed to retain pending copies.
 2. Launch CAD Lite in either landscape direction. The editor is packaged locally and does not need an account or an internet connection.
 3. Choose **New drawing** for a blank metric sheet or **Open DWG / DXF** for your own file. **Fit** frames the drawing.
+
+Select **Start** in the file menu or tap the editor’s Start tab to reopen the PLC welcome screen. **Resume drawing** returns to the active drawing with unsaved work intact. Closing the last drawing returns to the welcome screen.
 
 ## Electrical and instrumentation examples
 
@@ -63,11 +65,11 @@ The **Credits** option contains the creator credit and copyright notice for the 
 
 ## Project files
 
-The Android shell embeds the [CADCraft web release](https://github.com/storytold/cadcraft/releases/tag/v0.22.1) in a local WebView. The original files stay intact in the APK. On devices with lower limits, [editor.js](assets/tablet/editor.js) adjusts the [egui graphics device request](https://github.com/storytold/egui/blob/c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui-wgpu/src/setup.rs) in memory before the editor starts. The build checks the original module against its SHA-256 digest. Revisit the adapter and digest when updating the engine.
+The Android shell embeds the [CADCraft web release](https://github.com/storytold/cadcraft/releases/tag/v0.22.1) in a local WebView. The original vendor files stay intact in the source tree. During packaging, [prepare-editor.mjs](scripts/prepare-editor.mjs) applies fixed-width display label changes to a separate copy of the pinned module. The app routes the Start tab and About menu to the host. It preserves format identifiers, built-in font and plotter keys, and the original license texts. On devices with lower limits, [editor.js](assets/tablet/editor.js) adjusts the [egui graphics device request](https://github.com/storytold/egui/blob/c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui-wgpu/src/setup.rs) in memory before the editor starts. The build checks the original module against its SHA-256 digest. Revisit the adapter and digest when updating the engine.
 
-The [sample plan](https://github.com/storytold/cadcraft/blob/v0.22.1/examples/apartment.dxf) is included under the project's dual license. CADCraft is copyright 2026 ArtCraft Team and the CADCraft contributors, licensed under MIT or Apache 2.0. See assets/cadcraft-web-0.22.1 for LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md and HOSTING.md. The Credits option opens these notices. CAD Lite is an independent Android project.
+The [sample plan](https://github.com/storytold/cadcraft/blob/v0.22.1/examples/apartment.dxf) is included under the project's dual license. CADCraft is copyright 2026 ArtCraft Team and the CADCraft contributors, licensed under MIT or Apache 2.0. See assets/cadcraft-web-0.22.1 for LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md and HOSTING.md. Use **Help → Save legal notices** to save the notices in one text file. CAD Lite is an independent Android project.
 
-To rebuild on Windows, run `build.ps1` with PowerShell 7, JDK 17, Android Build Tools 35.0.1 and the Android 36 platform JAR. Use `-JdkRoot`, `-BuildTools`, `-PlatformJar` and `-OutputFolder` to provide their paths. For a signed Android App Bundle, add `-Bundle` and point `-BundleTool` at the [official bundletool-all-1.18.3.jar](https://github.com/google/bundletool/releases/tag/1.18.3). The script verifies its digest, signs both packages and validates the bundle.
+To rebuild on Windows, run `build.ps1` with PowerShell 7, Node.js 22 or later, JDK 17, Android Build Tools 35.0.1 and the Android 36 platform JAR. Use `-JdkRoot`, `-BuildTools`, `-PlatformJar` and `-OutputFolder` to provide their paths. For a signed Android App Bundle, add `-Bundle` and point `-BundleTool` at the [official bundletool-all-1.18.3.jar](https://github.com/google/bundletool/releases/tag/1.18.3). The script verifies its digest, signs both packages and validates the bundle.
 
 Keep the generated `.local-signing` folder private and use the same key for future updates. The source archive excludes signing keys and development tools. The included web application is prebuilt. Its Rust source is available at [tag v0.22.1](https://github.com/storytold/cadcraft/tree/v0.22.1).
 

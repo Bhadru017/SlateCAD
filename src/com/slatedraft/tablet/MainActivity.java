@@ -140,7 +140,7 @@ public final class MainActivity extends Activity {
         String name=f.getName(), lower=name.toLowerCase(Locale.ROOT);
         String type=lower.endsWith(".pdf")?"application/pdf":lower.endsWith(".png")?"image/png":
             lower.endsWith(".svg")?"image/svg+xml":lower.endsWith(".dwg")?"image/vnd.dwg":
-            lower.endsWith(".dxf")?"application/dxf":"application/octet-stream";
+              lower.endsWith(".dxf")?"application/dxf":lower.endsWith(".txt")?"text/plain":"application/octet-stream";
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(type).putExtra(Intent.EXTRA_TITLE,name);
         try { saving=f; inPicker=true; startActivityForResult(intent,CREATE); }

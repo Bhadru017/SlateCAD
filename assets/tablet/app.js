@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s);
 const editor=$('#editor'), cover=$('#startup'), pick=$('#pick'), entry=$('#entry');
 const pkg='../cadcraft-web-0.22.1/', bridge=window.SlateFiles;
 const icons={
+ brandHome:'M3 11L12 3L21 11M5 10V21H10V14H14V21H19V10',
  architecture:'M8 3h8v6H8zM2 15h7v6H2zM15 15h7v6h-7zM5.5 15v-3h13v3M12 9v3',
  cabinet:'M4 2h16v20H4zM7 6h10v4H7zM7 14h10M7 17h10M11 6v4M14 6v4',
  pen:'M4 15 16 3l5 5L9 20l-6 1ZM13 6l5 5M4 15l5 5',
@@ -102,8 +103,8 @@ function panel(name){
 $('#shade').onclick=dismiss;
 window.slateBack=()=>{
  if(drawingFiles.back())return true;
- if(openPanel===$('#terms')){panel('credits');return true;}
  if(openPanel||!entry.hidden){dismiss();return true;}
+ if(!cover.hidden&&!$('#resume').hidden){resumeDrawing().catch(e=>message(e.message));return true;}
  if(pan){setPan(false);return true;}
  return false;
 };
@@ -140,9 +141,13 @@ const execute=(command,params={})=>api().execute(command,params);
 const cmdKey=key=>api().request('cmdline.key',{key});
 const typeLine=text=>api().request('cmdline.input',{text});
 function updateTitle(){
- const title=editor.contentDocument.title.replace(/\s*— CADCraft$/,'').trim();
- currentName=(title==='CADCraft'?'':title.replace(/\s*•$/,'').trim())||'Drawing';
- $('#title').textContent=title==='CADCraft'?'Workspace':title;
+ const doc=editor.contentDocument;
+ const caption=doc.title.replace(/(^| — )CADCraft$/,'$1CAD Lite');
+ if(doc.title!==caption)doc.title=caption;
+ const title=caption.replace(/\s*— CAD Lite$/,'').trim();
+ const empty=caption==='CAD Lite';
+ currentName=(empty?'':title.replace(/\s*•$/,'').trim())||'Drawing';
+ $('#title').textContent=empty?'Workspace':title;
 }
 function focusDrawing(){
  const cv=editor.contentDocument.getElementById('cadcraft_canvas');
@@ -156,12 +161,75 @@ function showEditor(){
  editor.removeAttribute('aria-hidden');
  fitSurface();
 }
+function showHome(hasDocument){
+ $('#resume').hidden=!hasDocument;
+ if(!cover.hidden)return;
+ dismiss();
+ setPan(false);
+ editor.contentDocument.activeElement?.blur();
+ editor.setAttribute('tabindex','-1');
+ editor.setAttribute('aria-hidden','true');
+ document.body.classList.add('launch');
+ cover.hidden=false;
+ cover.scrollTop=0;
+}
+// The engine keeps the current document and title when its Start tab is
+// selected. Ask for tab state after a UI action, never on every rendered frame.
+let syncTimer, syncAgain=false, syncing=false, navigation=0;
+function scheduleSync(){
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(syncEditor,65);
+}
+async function syncEditor(){
+ if(!ready)return;
+ if(syncing){syncAgain=true;return;}
+ syncing=true;
+ const token=navigation;
+ try{
+  const state=await api().request('ui.inspect',{});
+  if(token!==navigation||!state?.session?.documents||!state.ui)return;
+  const hasDocument=state.session.documents.length>0;
+  if(state.ui.dialog==='about'){
+   await api().request('ui.set',{dialog:null});
+   panel('credits');return;
+  }
+  // Keep native editor prompts accessible until dismissed.
+  if(state.closePrompt||state.ui.dialog){
+   showEditor();return;
+  }
+  if(!hasDocument||state.ui.startTab)showHome(hasDocument);
+  else if(!cover.hidden){showEditor();focusDrawing();}
+ }catch(error){console.warn('Could not read the drawing tabs.',error);}
+ finally{
+  syncing=false;
+  if(syncAgain){syncAgain=false;scheduleSync();}
+ }
+}
+async function resumeDrawing(){
+ ++navigation;
+ const result=await api().request('ui.set',{startTab:false});
+ if(result?.error)throw Error(result.error);
+ showEditor();focusDrawing();scheduleSync();
+}
+function watchEditor(w){
+ const afterAction=()=>{
+  if(cover.hidden)scheduleSync();
+ };
+ w.addEventListener('pointerup',afterAction,true);
+ w.addEventListener('keyup',afterAction,true);
+ w.addEventListener('change',afterAction,true);
+ w.addEventListener('focus',afterAction);
+ observing=new MutationObserver(()=>{updateTitle();scheduleSync();});
+ observing.observe(w.document.querySelector('title'),{childList:true,characterData:true,subtree:true});
+ updateTitle();
+}
 function openBytes(name,bytes) {
  if(!ready)throw Error('Wait for the editor to start.');
  if(!/\.(dxf|pdf|svg|shx)$/i.test(name)) throw Error('Choose a DXF, PDF, SVG or SHX file.');
- showEditor();
+ ++navigation;
  editor.contentWindow.postMessage({type:'cadcraft:open',name,bytes},location.origin,[bytes]);
- focusDrawing();
+ scheduleSync();
+ if(cover.hidden)focusDrawing();
 }
 pick.onchange=async()=>{
  const files=Array.from(pick.files);pick.value='';
@@ -193,8 +261,7 @@ window.addEventListener('message',e=>{
    $('#progress').hidden=true;
    bridge?.editorReady();
    const d=editor.contentDocument;
-   observing=new MutationObserver(updateTitle);
-   observing.observe(d.querySelector('title'),{childList:true,characterData:true,subtree:true});updateTitle();
+   watchEditor(editor.contentWindow);
    installGestures(editor.contentWindow,d.getElementById('cadcraft_canvas'));
    drawingFiles.connect(editor.contentWindow);
    updateWorkspace();
@@ -212,14 +279,23 @@ function checkResult(r) {
  else if(r?.warnings?.length)message(r.warnings.join(' '));
 }
 async function perform(b) {
- const {act,cmd,key,run,doc}=b.dataset;
- if(doc){
-  panel('terms');$('#docTitle').textContent=b.textContent;$('#terms pre').textContent='Loading…';
-  $('#terms pre').textContent=await (await fetch(doc==='dwg'?'dwg/NOTICES.txt':pkg+doc)).text();return;
- }
+ const {act,cmd,key,run}=b.dataset;
  if(b.dataset.panel){panel(b.dataset.panel);return;}
  dismiss();
  if(act==='close')return;
+ if(act==='notices'){
+  const sources=['LICENSE-MIT','LICENSE-APACHE','NOTICE','ATTRIBUTION.md'].map(f=>pkg+f);
+  sources.push('dwg/NOTICES.txt');
+  const parts=await Promise.all(sources.map(async path=>{
+   const response=await fetch(path);
+   if(!response.ok)throw Error('Could not load the legal notices.');
+   return response.text();
+  }));
+  const bytes=new TextEncoder().encode(['CAD Lite 0.4.1 — Legal notices',
+   'The bundled editor has been adapted for Android display sizing, app branding and navigation.',
+   ...parts].join('\n\n'));
+  receiveSave({name:'CAD-Lite-notices.txt',bytes});return;
+ }
  if(act==='pending'){bridge?.pending();return;}
  if(act==='pen'){
   penOnly=!penOnly;
@@ -230,6 +306,13 @@ async function perform(b) {
  }
  if(act==='retry'){location.replace(location.pathname+(location.search.includes('webgl')?'?auto':location.search.includes('auto')?'?cpu':'?webgl'));return;}
  if(!ready){message('The editor is starting.');return;}
+ if(act==='home'){
+  ++navigation;
+  const result=await api().request('ui.set',{startTab:true});
+  if(result?.error)throw Error(result.error);
+  showHome(true);return;
+ }
+ if(act==='resume'){await resumeDrawing();return;}
  if(act==='panels'){compactPreference=!savedPanels;await updateWorkspace();return;}
  if(act==='open'){pick.click();return;}
  if(act==='architecture'||act==='arrangement'){
@@ -243,7 +326,12 @@ async function perform(b) {
   if(!response.ok)throw Error('The DWG sample could not be loaded.');
   await drawingFiles.openFiles([new File([await response.blob()],'Apartment.dwg')]);return;
  }
- if(act==='new'){await execute('new',{metric:true});showEditor();focusDrawing();return;}
+ if(act==='new'){
+  ++navigation;
+  const result=await execute('new',{metric:true});
+  if(result?.error||result?.refused){checkResult(result);return;}
+  await resumeDrawing();return;
+ }
  if(act==='example'){
   const response=await fetch('apartment.dxf');
   if(!response.ok)throw Error('The example drawing is unavailable.');
@@ -298,12 +386,16 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.type==='submit'&&entry.contains(b))return;
  if(busy)return;
  busy=true;
- perform(b).catch(e=>message(e.message||e)).finally(()=>busy=false);
+ perform(b).catch(e=>message(e.message||e)).finally(()=>{
+  busy=false;
+  if(cover.hidden&&(b.dataset.key||b.dataset.run||b.dataset.cmd))scheduleSync();
+ });
 });
 entry.onsubmit=async e=>{
  e.preventDefault();
  const value=$('#command').value;dismiss();focusDrawing();
  try{checkResult(await typeLine(value));}catch(ex){message(ex.message);}
+ finally{scheduleSync();}
 };
 
 // Only intercept direct touch on the drawing canvas. A pen stays precise and

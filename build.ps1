@@ -56,6 +56,8 @@ $engine=Join-Path $assets 'cadcraft-web-0.22.1/cadcraft-web-7e0d515c7c30a290_bg.
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $engine).Hash -ne '95681D06AD1AE054488EC74F8CE7722A7C7737446E9DF46FC3BD29D89DE94BE7') {
     throw 'Unexpected CAD engine. Review the graphics limit adapter before upgrading the editor.'
 }
+$editorBuild=Join-Path $workDir 'editor.wasm'
+Invoke-LocalBuildStep 'node' @((Join-Path $projectDir 'scripts/prepare-editor.mjs'),$editorBuild,$metadata.versionName)
 foreach ($required in 'tablet/dwg/slate_dwg_bg.wasm','tablet/dwg/slate_dwg.js','tablet/dwg/NOTICES.txt','tablet/apartment.dwg') {
     if (!(Test-Path -LiteralPath (Join-Path $assets $required))) { throw "Missing $required. Run dwg/build.ps1 first." }
 }
@@ -83,7 +85,8 @@ function Add-AndroidPayload {
     # Add assets with Android path separators, including resources in nested folders.
     foreach ($asset in Get-ChildItem -LiteralPath $assets -File -Recurse){
         $entry='assets/'+$asset.FullName.Substring($assets.Length+1).Replace('\','/')
-        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$asset.FullName,$entry,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        $assetSource=if ($asset.FullName -eq $engine) { $editorBuild } else { $asset.FullName }
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$assetSource,$entry,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
     }
     foreach ($file in Get-ChildItem -LiteralPath $dex -Filter '*.dex'){
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$file.FullName,($DexPrefix+$file.Name),[IO.Compression.CompressionLevel]::NoCompression) | Out-Null
