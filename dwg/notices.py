@@ -7,7 +7,7 @@ out.mkdir(parents=True,exist_ok=True)
 vendor=base/"vendor"
 registry=Path(os.environ.get("CARGO_HOME", Path.home()/".cargo"))/"registry"/"src"
 packages=tomllib.loads((base/"Cargo.lock").read_text("utf-8"))["package"]
-sections=["""SlateCAD offline DWG converter
+sections=["""CAD Lite offline DWG converter
 
 The conversion code in craft-dwg, craft-dxf and craft-codepage comes from
 https://github.com/storytold/craft-libs/tree/85856141f16244b6487273426b6b72973bc1225c

@@ -1,0 +1,16 @@
+App name
+CAD Lite
+
+Short description
+Edit DWG and DXF drawings offline and explore two editable PLC examples.
+
+Full description
+Open a drawing on your phone or tablet and work in landscape with a stylus, finger or mouse. Start with a blank metric drawing or use one of two electrical and instrumentation examples.
+
+The PLC system architecture sheet shows operator stations, a control network, a PLC, remote I/O and field instruments. The panel general arrangement shows the front elevation, internal layout and assembly index. Both examples are editable DXF drawings intended for illustration.
+
+Draw lines, circles and polylines. Enter exact coordinates, add dimensions and organize objects by layer. Collapse the editor panels on smaller screens and pinch to zoom.
+
+DWG files open as DXF working copies. Export a new DWG or DXF, or share a PDF, SVG or PNG. Keep the original file and check converted drawings, especially those with external references, custom objects, dynamic blocks or 3D content. DWG imports are limited to 32 MiB and working DXF files to 128 MiB.
+
+CAD Lite works offline. It requires Android 9 or later, an up-to-date Android System WebView and WebGL 2.

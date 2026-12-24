@@ -11,7 +11,7 @@ self.onmessage=async ({data})=>{
   self.postMessage({bytes:bytes.buffer,notes},[bytes.buffer]);
  }catch(e){
   const error=e instanceof WebAssembly.RuntimeError
-    ? 'This drawing could not be converted within the tablet’s memory or format limits.'
+    ? 'This drawing could not be converted within the device’s memory or format limits.'
     : String(e?.message||e);
   self.postMessage({error});
  }

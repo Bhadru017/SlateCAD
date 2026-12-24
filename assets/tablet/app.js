@@ -3,8 +3,10 @@ const $ = s => document.querySelector(s);
 const editor=$('#editor'), cover=$('#startup'), pick=$('#pick'), entry=$('#entry');
 const pkg='../cadcraft-web-0.22.1/', bridge=window.SlateFiles;
 const icons={
+ architecture:'M8 3h8v6H8zM2 15h7v6H2zM15 15h7v6h-7zM5.5 15v-3h13v3M12 9v3',
+ cabinet:'M4 2h16v20H4zM7 6h10v4H7zM7 14h10M7 17h10M11 6v4M14 6v4',
  pen:'M4 15 16 3l5 5L9 20l-6 1ZM13 6l5 5M4 15l5 5',
- brand:'M3 18 14 4l7 14H3ZM10 15l4-5 2 5H10ZM2 16v4h4M19 20h3v-4',
+ next:'M4 12h16m-6-6 6 6-6 6',credits:'M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M12 11v6M12 7h.01',
  down:'m5 9 7 7 7-7',folder:'M2 19V5h7l3 3h9v3M2 19l3-8h17l-3 8H2Z',
  save:'M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8',
  undo:'M9 5 3 11l6 6M3 11h10q8 0 8 8',redo:'m15 5 6 6-6 6m6-6H11q-8 0-8 8',
@@ -83,7 +85,11 @@ function message(text){
  timer=setTimeout(()=>$('#message').hidden=true,4200);
 }
 window.slateStatus=message;
-window.slatePending=n=>{$('#pending').hidden=!n;$('#pending').textContent='Pending ('+n+')';};
+window.slatePending=n=>{
+ for(const el of [$('#pending'),$('#pendingStart')]){
+  el.hidden=!n;el.textContent='Pending ('+n+')';
+ }
+};
 function dismiss(){
  if(openPanel) openPanel.hidden=true;
  openPanel=null;$('#shade').hidden=true;
@@ -96,6 +102,7 @@ function panel(name){
 $('#shade').onclick=dismiss;
 window.slateBack=()=>{
  if(drawingFiles.back())return true;
+ if(openPanel===$('#terms')){panel('credits');return true;}
  if(openPanel||!entry.hidden){dismiss();return true;}
  if(pan){setPan(false);return true;}
  return false;
@@ -113,7 +120,7 @@ function startError(error){
   $('#progress').textContent='Adjusting to this display…';
   boot(reported);return;
  }
- cover.hidden=false;
+ cover.hidden=false;$('#progress').hidden=false;
  $('.startbuttons').hidden=true;$('#progress').textContent='Editor could not start. '+String(error).slice(0,230);
  $('#retry').hidden=false;
 }
@@ -141,10 +148,18 @@ function focusDrawing(){
  const cv=editor.contentDocument.getElementById('cadcraft_canvas');
  if(cv)cv.focus({preventScroll:true});
 }
+function showEditor(){
+ if(cover.hidden)return;
+ cover.hidden=true;
+ document.body.classList.remove('launch');
+ editor.removeAttribute('tabindex');
+ editor.removeAttribute('aria-hidden');
+ fitSurface();
+}
 function openBytes(name,bytes) {
  if(!ready)throw Error('Wait for the editor to start.');
  if(!/\.(dxf|pdf|svg|shx)$/i.test(name)) throw Error('Choose a DXF, PDF, SVG or SHX file.');
- cover.hidden=true;
+ showEditor();
  editor.contentWindow.postMessage({type:'cadcraft:open',name,bytes},location.origin,[bytes]);
  focusDrawing();
 }
@@ -175,7 +190,7 @@ window.addEventListener('message',e=>{
   case 'cadcraft:ready':{
    clearTimeout(startupTimer);ready=true;
    $('#retry').hidden=true;$('.startbuttons').hidden=false;
-   $('#progress').textContent='Start a drawing or open a DWG or DXF on this device.';
+   $('#progress').hidden=true;
    bridge?.editorReady();
    const d=editor.contentDocument;
    observing=new MutationObserver(updateTitle);
@@ -217,12 +232,18 @@ async function perform(b) {
  if(!ready){message('The editor is starting.');return;}
  if(act==='panels'){compactPreference=!savedPanels;await updateWorkspace();return;}
  if(act==='open'){pick.click();return;}
+ if(act==='architecture'||act==='arrangement'){
+  const name=act==='architecture'?'plc-architecture':'plc-panel-ga';
+  const response=await fetch(name+'.dxf');
+  if(!response.ok)throw Error('The PLC example could not be loaded.');
+  openBytes(name.toUpperCase()+'.dxf',await response.arrayBuffer());return;
+ }
  if(act==='sampleDwg'){
   const response=await fetch('apartment.dwg');
   if(!response.ok)throw Error('The DWG sample could not be loaded.');
   await drawingFiles.openFiles([new File([await response.blob()],'Apartment.dwg')]);return;
  }
- if(act==='new'){await execute('new',{metric:true});cover.hidden=true;focusDrawing();return;}
+ if(act==='new'){await execute('new',{metric:true});showEditor();focusDrawing();return;}
  if(act==='example'){
   const response=await fetch('apartment.dxf');
   if(!response.ok)throw Error('The example drawing is unavailable.');

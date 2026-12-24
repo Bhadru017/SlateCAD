@@ -43,6 +43,10 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=33) view.setAutoHandwritingEnabled(false);
         workspace=new LandscapeWorkspace(this,view);
         setContentView(workspace);
+        if(Build.VERSION.SDK_INT>=33){
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
+        }
         WebSettings settings=view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -53,7 +57,7 @@ public final class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setTextZoom(100);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        view.setBackgroundColor(Color.rgb(16,27,38));
+        view.setBackgroundColor(Color.rgb(9,24,43));
         view.setOverScrollMode(View.OVER_SCROLL_NEVER);
         view.addJavascriptInterface(bridge,"SlateFiles");
         view.setWebViewClient(new LocalContent(getAssets()));
@@ -86,6 +90,7 @@ public final class MainActivity extends Activity {
                     && name!=null && name.matches("/(tablet|cadcraft-web-0[.]22[.]1)/[a-zA-Z0-9_./-]+") && !name.contains("..")){
                 try {
                     String type=name.endsWith(".html")?"text/html":name.endsWith(".js")?"text/javascript":
+                        name.endsWith(".svg")?"image/svg+xml":
                         name.endsWith(".css")?"text/css":name.endsWith(".wasm")?"application/wasm":
                         name.endsWith(".dxf")||name.endsWith(".dwg")?"application/octet-stream":"text/plain";
                     InputStream in=assets.open(name.substring(1));
@@ -242,7 +247,8 @@ public final class MainActivity extends Activity {
         if(saving!=null) out.putString("pending",saving.getParentFile().getName());
         super.onSaveInstanceState(out);
     }
-    @Override public void onBackPressed(){
+    @Override public void onBackPressed(){handleBack();}
+    private void handleBack(){
         if(inPicker) return;
         if(!ready) {confirmExit();return;}
         view.evaluateJavascript("window.slateBack ? window.slateBack() : false",result->{
@@ -252,7 +258,7 @@ public final class MainActivity extends Activity {
     private void confirmExit(){
         String message=dirty||warned?"Unsaved drawing changes will be lost.":"Close the drawing workspace?";
         if(!backlog().isEmpty()) message+="\nCopies in Pending will stay on this device.";
-        new AlertDialog.Builder(this).setTitle("Exit SlateCAD?").setMessage(message)
+        new AlertDialog.Builder(this).setTitle("Exit "+getTitle()+"?").setMessage(message)
             .setNegativeButton("Keep editing",null).setPositiveButton("Exit",(d,i)->finish()).show();
     }
     @Override protected void onPause(){workspace.pause();view.onPause();super.onPause();}

@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>SlateCAD</title>
+<title>CAD Lite</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="welcome.css">
 </head>
-<body>
+<body class="launch">
 <header>
-  <button id="menu" data-panel="files" aria-label="File menu"><i data-icon="brand"></i><b>SlateCAD</b><i data-icon="down"></i></button>
+  <button id="menu" data-panel="files" aria-label="File menu"><img src="cad_lite.svg" width="29" height="29" alt=""><b>CAD Lite</b><i data-icon="down"></i></button>
   <span class="rule"></span>
   <button data-act="open" title="Open DWG or DXF"><i data-icon="folder"></i><span>Open</span></button>
   <button data-act="dwg" id="saveDwg" title="Save DWG copy"><i data-icon="save"></i>Save DWG</button>
@@ -26,19 +27,27 @@
   <button data-panel="help" title="Help"><i data-icon="help"></i></button>
 </header>
 <main>
-  <iframe id="editor" title="CADCraft drawing editor" allow="fullscreen"></iframe>
+  <iframe id="editor" title="Drawing editor" allow="fullscreen" tabindex="-1" aria-hidden="true"></iframe>
   <section id="startup">
+    <img class="cabinet" src="plc.svg" alt="PLC panel with a connected operator station, remote I/O and field instruments">
+    <div class="support">
+      <button data-act="pending" id="pendingStart" hidden>Pending saves</button>
+      <button data-panel="credits">Credits</button>
+      <button data-panel="help" title="Help"><i data-icon="help"></i></button>
+    </div>
     <div class="welcome">
-      <div class="identity"><i data-icon="brand"></i>SlateCAD</div>
-      <h1>Drawing workspace</h1>
+      <h1><img src="cad_lite.svg" alt=""><span>CAD <span>Lite</span></span></h1>
       <p id="progress" role="status">Starting the offline editor…</p>
       <div class="startbuttons" hidden>
-        <button data-act="new" class="accent"><i data-icon="new"></i>New drawing</button>
-        <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
-        <button data-act="sampleDwg"><i data-icon="sample"></i>Sample DWG</button>
+        <button data-act="new" class="accent"><i data-icon="new"></i>New drawing<i data-icon="next"></i></button>
+        <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF<i data-icon="next"></i></button>
+        <div class="examples">
+          <h2>PLC examples</h2>
+          <button data-act="architecture"><i data-icon="architecture"></i>System architecture</button>
+          <button data-act="arrangement"><i data-icon="cabinet"></i>Panel general arrangement</button>
+        </div>
       </div>
       <div id="retry" hidden><button data-act="retry">Try another graphics mode</button></div>
-      <small>Android preview &nbsp; / &nbsp; Based on CADCraft 0.22.1</small>
     </div>
   </section>
 </main>
@@ -65,6 +74,8 @@
   <button data-act="panels"><i data-icon="fit"></i><span id="panels">Hide editor panels</span></button>
   <button data-act="new"><i data-icon="new"></i>New metric drawing</button>
   <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
+  <button data-act="architecture"><i data-icon="architecture"></i>PLC system architecture</button>
+  <button data-act="arrangement"><i data-icon="cabinet"></i>PLC panel arrangement</button>
   <button data-act="sampleDwg"><i data-icon="sample"></i>Open sample DWG</button>
   <button data-act="example"><i data-icon="sample"></i>Open sample DXF</button>
   <hr>
@@ -75,15 +86,17 @@
   <button data-act="png"><i data-icon="export"></i>Export PNG</button>
   <hr>
   <button data-act="pending"><i data-icon="folder"></i>Pending saves</button>
-  <button data-panel="help"><i data-icon="help"></i>Help and licenses</button>
+  <button data-panel="help"><i data-icon="help"></i>Help</button>
+  <button data-panel="credits"><i data-icon="credits"></i>Credits</button>
 </aside>
 <aside id="more" class="panel" hidden>
   <h2>Drawing tools</h2>
   <div class="grid" id="extra"></div>
 </aside>
 <aside id="help" class="panel" hidden>
-  <h2>Using SlateCAD <button data-act="close" aria-label="Close">×</button></h2>
+  <h2>Using CAD Lite <button data-act="close" aria-label="Close">×</button></h2>
   <p id="display"></p>
+  <p><strong>PLC examples</strong> open as editable DXF drawings. Choose System architecture or Panel general arrangement from the welcome screen or file menu. Use Fit to frame the sheet, then zoom in to edit. Both examples are for illustration only.</p>
   <p><strong>Display</strong> uses landscape in either direction. Android controls the actual refresh rate. Tap the top left menu to show or hide editor panels. They start hidden on small screens.</p>
   <p><strong>Touch and pen</strong> both work for drawing. The first stylus tap turns on Pen mode so a finger can pan without placing points. Tap Pen to switch modes. Your choice is remembered. Pinch with two fingers to zoom.</p>
   <p><strong>Draw</strong> by tapping a tool and picking points. Use Enter to finish or Esc to cancel. Swipe the bottom toolbar for more tools. Pan temporarily turns your pen into a hand tool. Fit shows the drawing extents.</p>
@@ -91,10 +104,20 @@
   <p><strong>Open DWG</strong> creates an editable DXF working copy on this device. The editor tab shows the working name. Use <strong>Save DWG</strong> to export your edits to a new DWG. The editor’s own Save button saves DXF. An unsaved indicator can remain after a DWG export.</p>
   <p><strong>Drawing compatibility</strong> depends on the file. External references, fonts, 3D solids, custom objects and dynamic blocks can change or be lost. Review the copy before using it. DWG files are limited to 32 MiB and their working DXF to 128 MiB.</p>
   <p><strong>Save DXF</strong> keeps an editable backup. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
-  <p class="meta">SlateCAD 0.3.0 · Android preview<br>Includes CADCraft 0.22.1 and an apartment plan by the ArtCraft team and CADCraft contributors. DWG conversion uses craft-dwg and acadrust 0.6.9.</p>
-  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Credits</button><button data-doc="dwg">DWG licenses</button></div>
+  <button data-panel="credits"><i data-icon="credits"></i>Credits and licenses</button>
 </aside>
-<aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="help">Back</button></h2><pre></pre></aside>
+<aside id="credits" class="panel" hidden>
+  <h2>Credits <button data-act="close" aria-label="Close credits">×</button></h2>
+  <div class="creditBrand"><img src="cad_lite.svg" width="42" height="42" alt=""><b>CAD Lite</b><span>0.4.0</span></div>
+  <p>Created by <strong>Bhadran</strong></p>
+  <p>© 2026 Bhadran. All rights reserved.</p>
+  <p class="meta">This notice covers CAD Lite’s original design, branding and Android integration.</p>
+  <hr>
+  <h3>Third-party licenses</h3>
+  <p>The CADCraft 0.22.1 editor and apartment plan are © 2026 ArtCraft Team and CADCraft contributors. The DWG converter uses craft-dwg and acadrust 0.6.9. These components retain their respective licenses.</p>
+  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Attributions</button><button data-doc="dwg">DWG licenses</button></div>
+</aside>
+<aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="credits">Back</button></h2><pre></pre></aside>
 <form id="entry" hidden>
   <button type="button" data-act="close" aria-label="Close">×</button>
   <button type="button" id="switchInput">ABC</button>

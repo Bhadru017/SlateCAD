@@ -2,7 +2,8 @@
 *.wasm binary
 *.dwg binary
 assets/tablet/dwg/** -text
-*.dxf -text
+assets/tablet/dwg/NOTICES.txt whitespace=cr-at-eol
+*.dxf -text whitespace=cr-at-eol
 assets/cadcraft-web-0.22.1/** -text
 *.java text eol=lf
 *.ps1 text eol=lf

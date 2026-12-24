@@ -28,7 +28,7 @@ final class LandscapeWorkspace extends FrameLayout implements DisplayManager.Dis
         this.editor=editor;
         window=activity.getWindow();
         displays=activity.getSystemService(DisplayManager.class);
-        setBackgroundColor(Color.rgb(16,27,38));
+        setBackgroundColor(Color.rgb(9,24,43));
         addView(editor,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.MATCH_PARENT));
         if(Build.VERSION.SDK_INT>=30) {
             window.setDecorFitsSystemWindows(false);
