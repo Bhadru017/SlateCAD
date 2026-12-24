@@ -1,0 +1,30 @@
+# Signing material and local settings
+.local-signing/
+*.p12
+*.jks
+*.keystore
+*.pass
+*.pem
+*.key
+local.properties
+.env
+.env.*
+
+# Build tools and outputs
+.tools/
+.gradle/
+build/
+out/
+*.apk
+*.aab
+*.idsig
+*.dex
+*.class
+*.zip
+
+# Local editor files
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store

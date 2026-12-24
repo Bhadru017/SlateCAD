@@ -1,0 +1,9 @@
+* text=auto
+*.wasm binary
+*.dxf -text
+assets/cadcraft-web-0.22.1/** -text
+*.java text eol=lf
+*.ps1 text eol=lf
+assets/tablet/*.html text eol=lf
+assets/tablet/*.css text eol=lf
+assets/tablet/*.js text eol=lf

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SlateCAD</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <button id="menu" data-panel="files" aria-label="File menu"><i data-icon="brand"></i><b>SlateCAD</b><i data-icon="down"></i></button>
+  <span class="rule"></span>
+  <button data-act="open" title="Open DXF"><i data-icon="folder"></i><span>Open</span></button>
+  <button data-act="save" title="Save a DXF copy"><i data-icon="save"></i><span>Save DXF</span></button>
+  <button id="pending" data-act="pending" hidden>Pending</button>
+  <div id="title">Workspace</div>
+  <button data-run="u" title="Undo"><i data-icon="undo"></i></button>
+  <button data-run="redo" title="Redo"><i data-icon="redo"></i></button>
+  <span class="rule"></span>
+  <button data-act="pen" id="pen" aria-pressed="true" title="Pen only for drafting"><i data-icon="pen"></i><span>Pen</span></button>
+  <button data-act="pan" id="pan" aria-pressed="false" title="Drag to pan"><i data-icon="hand"></i><span>Pan</span></button>
+  <button data-run="zoom.out" title="Zoom out"><i data-icon="minus"></i></button>
+  <button data-run="zoom.in" title="Zoom in"><i data-icon="plus"></i></button>
+  <button data-run="zoom.extents" title="Fit drawing"><i data-icon="fit"></i><span>Fit</span></button>
+  <button data-panel="help" title="Help"><i data-icon="help"></i></button>
+</header>
+<main>
+  <iframe id="editor" title="CADCraft drawing editor" allow="fullscreen"></iframe>
+  <section id="startup">
+    <div class="welcome">
+      <div class="identity"><i data-icon="brand"></i>SlateCAD</div>
+      <h1>Drawing workspace</h1>
+      <p id="progress" role="status">Starting the offline editor…</p>
+      <div class="startbuttons" hidden>
+        <button data-act="new" class="accent"><i data-icon="new"></i>New drawing</button>
+        <button data-act="open"><i data-icon="folder"></i>Open DXF</button>
+        <button data-act="example"><i data-icon="sample"></i>Sample plan</button>
+      </div>
+      <div id="retry" hidden><button data-act="retry">Try another graphics mode</button></div>
+      <small>Tablet preview &nbsp; / &nbsp; Based on CADCraft 0.22.1</small>
+    </div>
+  </section>
+</main>
+<footer>
+  <button data-key="escape" class="key">Esc</button>
+  <button data-act="input" id="input" aria-label="Enter a command or coordinate"><i data-icon="keyboard"></i><span>Input</span></button>
+  <div id="tools">
+    <button data-cmd="LINE"><i data-icon="line"></i>Line</button>
+    <button data-cmd="PLINE"><i data-icon="pline"></i>Polyline</button>
+    <button data-cmd="CIRCLE"><i data-icon="circle"></i>Circle</button>
+    <button data-cmd="RECTANG"><i data-icon="rect"></i>Rectangle</button>
+    <button data-cmd="DIMLINEAR"><i data-icon="dim"></i>Dimension</button>
+    <button data-cmd="MOVE"><i data-icon="move"></i>Move</button>
+    <button data-cmd="TRIM"><i data-icon="trim"></i>Trim</button>
+    <button data-cmd="OFFSET"><i data-icon="offset"></i>Offset</button>
+    <button data-cmd="ERASE"><i data-icon="erase"></i>Erase</button>
+  </div>
+  <button data-panel="more" title="More drawing tools"><i data-icon="more"></i></button>
+  <button data-key="enter" class="accent">Enter<i data-icon="enter"></i></button>
+</footer>
+<div id="shade" hidden></div>
+<aside id="files" class="panel" hidden>
+  <h2>Drawing</h2>
+  <button data-act="new"><i data-icon="new"></i>New metric drawing</button>
+  <button data-act="open"><i data-icon="folder"></i>Open from tablet</button>
+  <button data-act="example"><i data-icon="sample"></i>Open sample plan</button>
+  <hr>
+  <button data-act="save"><i data-icon="save"></i>Save DXF copy</button>
+  <button data-act="pdf"><i data-icon="pdf"></i>Export PDF</button>
+  <button data-act="svg"><i data-icon="export"></i>Export SVG</button>
+  <button data-act="png"><i data-icon="export"></i>Export PNG</button>
+  <hr>
+  <button data-act="pending"><i data-icon="folder"></i>Pending saves</button>
+  <button data-panel="help"><i data-icon="help"></i>Help and licenses</button>
+</aside>
+<aside id="more" class="panel" hidden>
+  <h2>Drawing tools</h2>
+  <div class="grid" id="extra"></div>
+</aside>
+<aside id="help" class="panel" hidden>
+  <h2>Using SlateCAD <button data-act="close" aria-label="Close">×</button></h2>
+  <p><strong>Pen mode</strong> starts on. Use the stylus to draw, select objects and use the editor menus. A finger can pan without placing points. Pinch with two fingers to zoom. If your pen acts like a finger, tap Pen to allow touch drawing.</p>
+  <p><strong>Draw</strong> by tapping a tool and picking points. Use Enter to finish or Esc to cancel. Swipe the bottom toolbar for more tools. Pan temporarily turns your pen into a hand tool. Fit shows the drawing extents.</p>
+  <p><strong>Enter exact values</strong> with Input. Try Line, then enter <code>0,0</code> and <code>@100,0</code> separately. Tap Enter, then Fit. The small keypad includes angle and relative coordinate symbols. ABC opens the Android keyboard.</p>
+  <p><strong>Save DXF</strong> creates a copy. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
+  <p><strong>Formats</strong> include editable DXF and PDF, SVG or PNG export. Convert DWG to DXF on your computer first. Some desktop menu options are unavailable here.</p>
+  <p class="meta">SlateCAD 0.1 · Unofficial tablet preview<br>Includes the unmodified CADCraft 0.22.1 web application and example drawing by the ArtCraft team and CADCraft contributors.</p>
+  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Credits</button></div>
+</aside>
+<aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="help">Back</button></h2><pre></pre></aside>
+<form id="entry" hidden>
+  <button type="button" data-act="close" aria-label="Close">×</button>
+  <button type="button" id="switchInput">ABC</button>
+  <input id="command" placeholder="Command, point or distance" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+  <button type="submit" class="accent">Enter<i data-icon="enter"></i></button>
+</form>
+<div id="digits" hidden></div>
+<div id="message" role="status" hidden></div>
+<input hidden type="file" id="pick" multiple>
+<script src="app.js"></script>
+</body>
+</html>
