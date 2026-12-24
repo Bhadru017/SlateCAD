@@ -10,7 +10,8 @@
 <header>
   <button id="menu" data-panel="files" aria-label="File menu"><i data-icon="brand"></i><b>SlateCAD</b><i data-icon="down"></i></button>
   <span class="rule"></span>
-  <button data-act="open" title="Open DXF"><i data-icon="folder"></i><span>Open</span></button>
+  <button data-act="open" title="Open DWG or DXF"><i data-icon="folder"></i><span>Open</span></button>
+  <button data-act="dwg" id="saveDwg" title="Save DWG copy"><i data-icon="save"></i>Save DWG</button>
   <button data-act="save" title="Save a DXF copy"><i data-icon="save"></i><span>Save DXF</span></button>
   <button id="pending" data-act="pending" hidden>Pending</button>
   <div id="title">Workspace</div>
@@ -33,8 +34,8 @@
       <p id="progress" role="status">Starting the offline editor…</p>
       <div class="startbuttons" hidden>
         <button data-act="new" class="accent"><i data-icon="new"></i>New drawing</button>
-        <button data-act="open"><i data-icon="folder"></i>Open DXF</button>
-        <button data-act="example"><i data-icon="sample"></i>Sample plan</button>
+        <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
+        <button data-act="sampleDwg"><i data-icon="sample"></i>Sample DWG</button>
       </div>
       <div id="retry" hidden><button data-act="retry">Try another graphics mode</button></div>
       <small>Tablet preview &nbsp; / &nbsp; Based on CADCraft 0.22.1</small>
@@ -62,9 +63,11 @@
 <aside id="files" class="panel" hidden>
   <h2>Drawing</h2>
   <button data-act="new"><i data-icon="new"></i>New metric drawing</button>
-  <button data-act="open"><i data-icon="folder"></i>Open from tablet</button>
-  <button data-act="example"><i data-icon="sample"></i>Open sample plan</button>
+  <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
+  <button data-act="sampleDwg"><i data-icon="sample"></i>Open sample DWG</button>
+  <button data-act="example"><i data-icon="sample"></i>Open sample DXF</button>
   <hr>
+  <button data-act="dwg"><i data-icon="save"></i>Save DWG copy</button>
   <button data-act="save"><i data-icon="save"></i>Save DXF copy</button>
   <button data-act="pdf"><i data-icon="pdf"></i>Export PDF</button>
   <button data-act="svg"><i data-icon="export"></i>Export SVG</button>
@@ -82,10 +85,11 @@
   <p><strong>Pen mode</strong> starts on. Use the stylus to draw, select objects and use the editor menus. A finger can pan without placing points. Pinch with two fingers to zoom. If your pen acts like a finger, tap Pen to allow touch drawing.</p>
   <p><strong>Draw</strong> by tapping a tool and picking points. Use Enter to finish or Esc to cancel. Swipe the bottom toolbar for more tools. Pan temporarily turns your pen into a hand tool. Fit shows the drawing extents.</p>
   <p><strong>Enter exact values</strong> with Input. Try Line, then enter <code>0,0</code> and <code>@100,0</code> separately. Tap Enter, then Fit. The small keypad includes angle and relative coordinate symbols. ABC opens the Android keyboard.</p>
-  <p><strong>Save DXF</strong> creates a copy. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
-  <p><strong>Formats</strong> include editable DXF and PDF, SVG or PNG export. Convert DWG to DXF on your computer first. Some desktop menu options are unavailable here.</p>
-  <p class="meta">SlateCAD 0.1 · Unofficial tablet preview<br>Includes the unmodified CADCraft 0.22.1 web application and example drawing by the ArtCraft team and CADCraft contributors.</p>
-  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Credits</button></div>
+  <p><strong>Open DWG</strong> creates an editable DXF working copy on this tablet. The editor tab shows the working name. Use the top <strong>Save DWG</strong> button to export your edits to a new DWG. The editor’s own Save button saves DXF. An unsaved indicator can remain after a DWG export.</p>
+  <p><strong>Drawing compatibility</strong> depends on the file. External references, fonts, 3D solids, custom objects and dynamic blocks can change or be lost. Review the copy before using it. DWG files are limited to 32 MiB and their working DXF to 128 MiB.</p>
+  <p><strong>Save DXF</strong> keeps an editable backup. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
+  <p class="meta">SlateCAD 0.2.0 · Tablet preview<br>Includes CADCraft 0.22.1 and an apartment plan by the ArtCraft team and CADCraft contributors. DWG conversion uses craft-dwg and acadrust 0.6.9.</p>
+  <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Credits</button><button data-doc="dwg">DWG licenses</button></div>
 </aside>
 <aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="help">Back</button></h2><pre></pre></aside>
 <form id="entry" hidden>
@@ -97,6 +101,25 @@
 <div id="digits" hidden></div>
 <div id="message" role="status" hidden></div>
 <input hidden type="file" id="pick" multiple>
+<dialog id="dwgDialog" aria-labelledby="dwgHeading">
+  <h2 id="dwgHeading"></h2>
+  <p id="dwgInfo"></p>
+  <div id="dwgOptions" hidden>
+    <label for="dwgVersion">DWG format</label>
+    <select id="dwgVersion">
+      <option value="AC1032">AutoCAD 2018</option>
+      <option value="AC1027">AutoCAD 2013</option>
+      <option value="AC1024">AutoCAD 2010</option>
+    </select>
+  </div>
+  <progress id="dwgProgress" hidden></progress>
+  <pre id="dwgNotes" hidden></pre>
+  <div class="dialogActions">
+    <button id="dwgCancel">Cancel</button>
+    <button id="dwgAccept" class="accent">Continue</button>
+  </div>
+</dialog>
+<script src="drawing-files.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

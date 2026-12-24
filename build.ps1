@@ -35,7 +35,10 @@ $assets=Join-Path $projectDir 'assets'
 $compiled=Join-Path $workDir 'resources.zip'
 $rawApk=Join-Path $workDir 'packaged.apk'
 $aligned=Join-Path $workDir 'aligned.apk'
-$finalApk=Join-Path $OutputFolder 'SlateCAD-Tablet-0.1.apk'
+$finalApk=Join-Path $OutputFolder 'SlateCAD-Tablet-0.2.0.apk'
+foreach ($required in 'tablet/dwg/slate_dwg_bg.wasm','tablet/dwg/slate_dwg.js','tablet/dwg/NOTICES.txt','tablet/apartment.dwg') {
+    if (!(Test-Path -LiteralPath (Join-Path $assets $required))) { throw "Missing $required. Run dwg/build.ps1 first." }
+}
 $store=Join-Path $PrivateFolder 'preview.p12'
 $pass=Join-Path $PrivateFolder 'preview.pass'
 if (!(Test-Path -LiteralPath $store)) {

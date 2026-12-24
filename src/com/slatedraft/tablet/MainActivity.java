@@ -98,7 +98,7 @@ public final class MainActivity extends Activity {
                 try {
                     String type=name.endsWith(".html")?"text/html":name.endsWith(".js")?"text/javascript":
                         name.endsWith(".css")?"text/css":name.endsWith(".wasm")?"application/wasm":
-                        name.endsWith(".dxf")?"application/octet-stream":"text/plain";
+                        name.endsWith(".dxf")||name.endsWith(".dwg")?"application/octet-stream":"text/plain";
                     InputStream in=assets.open(name.substring(1));
                     return new WebResourceResponse(type,type.startsWith("text/")?"UTF-8":null,200,"OK",
                         Collections.singletonMap("Cache-Control","no-store"),in);
@@ -145,7 +145,8 @@ public final class MainActivity extends Activity {
         if(inPicker || isFinishing() || isDestroyed()){ refreshPending(); return; }
         String name=f.getName(), lower=name.toLowerCase(Locale.ROOT);
         String type=lower.endsWith(".pdf")?"application/pdf":lower.endsWith(".png")?"image/png":
-            lower.endsWith(".svg")?"image/svg+xml":lower.endsWith(".dxf")?"application/dxf":"application/octet-stream";
+            lower.endsWith(".svg")?"image/svg+xml":lower.endsWith(".dwg")?"image/vnd.dwg":
+            lower.endsWith(".dxf")?"application/dxf":"application/octet-stream";
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(type).putExtra(Intent.EXTRA_TITLE,name);
         try { saving=f; inPicker=true; startActivityForResult(intent,CREATE); }

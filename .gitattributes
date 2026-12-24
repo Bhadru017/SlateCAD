@@ -1,5 +1,7 @@
 * text=auto
 *.wasm binary
+*.dwg binary
+assets/tablet/dwg/** -text
 *.dxf -text
 assets/cadcraft-web-0.22.1/** -text
 *.java text eol=lf

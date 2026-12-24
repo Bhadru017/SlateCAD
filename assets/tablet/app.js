@@ -49,6 +49,7 @@ function dismiss(){
 function panel(name){dismiss();openPanel=$('#'+name);openPanel.hidden=false;$('#shade').hidden=false;}
 $('#shade').onclick=dismiss;
 window.slateBack=()=>{
+ if(drawingFiles.back())return true;
  if(openPanel||!entry.hidden){dismiss();return true;}
  if(pan){setPan(false);return true;}
  return false;
@@ -88,7 +89,6 @@ function focusDrawing(){
 }
 function openBytes(name,bytes) {
  if(!ready)throw Error('Wait for the editor to start.');
- if(/\.dwg$/i.test(name))throw Error('This preview opens DXF. Save a DXF copy on your computer first.');
  if(!/\.(dxf|pdf|svg|shx)$/i.test(name)) throw Error('Choose a DXF, PDF, SVG or SHX file.');
  cover.hidden=true;
  editor.contentWindow.postMessage({type:'cadcraft:open',name,bytes},location.origin,[bytes]);
@@ -96,12 +96,7 @@ function openBytes(name,bytes) {
 }
 pick.onchange=async()=>{
  const files=Array.from(pick.files);pick.value='';
- for(const file of files){
-  try{
-   if(file.size>128*1024*1024)throw Error('Choose a file under 128 MB for this preview.');
-   openBytes(file.name,await file.arrayBuffer());
-  }catch(err){message(err.message);}
- }
+ await drawingFiles.openFiles(files);
 };
 function receiveSave({bytes,name}){
  if(!bridge || transfer) {message('Save unavailable. Please retry.');return;}
@@ -126,12 +121,13 @@ window.addEventListener('message',e=>{
   case 'cadcraft:ready':{
    clearTimeout(startupTimer);ready=true;failed=false;
    $('#retry').hidden=true;$('.startbuttons').hidden=false;
-   $('#progress').textContent='Start a new drawing or open a DXF from your tablet.';
+   $('#progress').textContent='Start a drawing or open a DWG or DXF on your tablet.';
    bridge?.editorReady();
    const d=editor.contentDocument;
    observing=new MutationObserver(updateTitle);
    observing.observe(d.querySelector('title'),{childList:true,characterData:true,subtree:true});updateTitle();
    installGestures(editor.contentWindow,d.getElementById('cadcraft_canvas'));
+   drawingFiles.connect(editor.contentWindow);
    break;
   }
   case 'cadcraft:dirty':dirty=!!m.dirty;bridge?.changed(dirty);break;
@@ -149,7 +145,7 @@ async function perform(b) {
  const {act,cmd,key,run,doc}=b.dataset;
  if(doc){
   panel('terms');$('#docTitle').textContent=b.textContent;$('#terms pre').textContent='Loading…';
-  $('#terms pre').textContent=await (await fetch(pkg+doc)).text();return;
+  $('#terms pre').textContent=await (await fetch(doc==='dwg'?'dwg/NOTICES.txt':pkg+doc)).text();return;
  }
  if(b.dataset.panel){panel(b.dataset.panel);return;}
  dismiss();
@@ -165,6 +161,11 @@ async function perform(b) {
  if(act==='retry'){location.replace(location.pathname+(location.search.includes('webgl')?'?auto':location.search.includes('auto')?'?cpu':'?webgl'));return;}
  if(!ready){message('The editor is starting.');return;}
  if(act==='open'){pick.click();return;}
+ if(act==='sampleDwg'){
+  const response=await fetch('apartment.dwg');
+  if(!response.ok)throw Error('The DWG sample could not be loaded.');
+  await drawingFiles.openFiles([new File([await response.blob()],'Apartment.dwg')]);return;
+ }
  if(act==='new'){await execute('new',{metric:true});cover.hidden=true;focusDrawing();return;}
  if(act==='example'){
   const response=await fetch('apartment.dxf');
@@ -173,6 +174,7 @@ async function perform(b) {
  }
  if(!cover.hidden){message('Choose a drawing to get started.');return;}
  if(act==='pan'){setPan(!pan);return;}
+ if(act==='dwg'){updateTitle();await drawingFiles.saveCopy(currentName);return;}
  if(act==='input'){
   entry.hidden=false;$('#command').value='';showNumbers(true);return;
  }

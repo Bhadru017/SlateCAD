@@ -12,6 +12,9 @@ local.properties
 
 # Build tools and outputs
 .tools/
+dwg/vendor/
+dwg/target/
+__pycache__/
 .gradle/
 build/
 out/
