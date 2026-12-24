@@ -11,7 +11,8 @@ svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.75;fill:none;strok
 #menu{font-size:17px;letter-spacing:-.4px;padding:0 7px}#pending{background:#443822;color:#ffce80}
 .rule{height:25px;border-left:1px solid var(--line);margin:0 3px}
 #title{text-align:center;flex:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b4c4d4;min-width:0;padding:0 4px;font-weight:500}
-main{position:relative;flex:1;min-height:0;background:#22282f}
+main{position:relative;flex:1;min-height:0;background:#22282f;overflow:hidden}
+iframe{transform-origin:0 0}
 iframe,#startup{display:block;width:100%;height:100%;position:absolute;inset:0;border:0}
 #startup{display:grid;place-items:center;background:radial-gradient(ellipse at center,#1b3645aa 0,#101f30dd 78%),linear-gradient(#45657744 1px,transparent 1px),linear-gradient(90deg,#45657744 1px,transparent 1px),#112432;background-size:auto,32px 32px,32px 32px,auto;overflow:auto;padding:25px}
 .welcome{max-width:650px;text-align:center;padding:30px}.identity{color:#eaf4fb;font-size:20px;letter-spacing:-.5px;font-weight:650;justify-content:center;gap:10px}.identity i{height:40px;width:40px}
@@ -52,8 +53,52 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.55;u
 #dwgProgress{width:100%;accent-color:var(--mint)}
 #dwgNotes{background:#0e1a25;color:#ffd693;padding:13px;border-radius:9px;line-height:1.55;max-height:32vh;overflow:auto}
 .dialogActions{margin-top:20px;justify-content:flex-end}.dialogActions button{padding:0 17px}
-@media(max-width:1100px){header button span,#menu b{display:none}#saveDwg{padding:0 9px;font-size:13px}}
+#display{color:var(--mint);font-size:13px;line-height:1.65}
+header{overflow-x:auto;scrollbar-width:none}
+header::-webkit-scrollbar{display:none}
+#tools{min-width:0}
+@media(max-width:1200px){header button span,#menu b{display:none}#saveDwg{padding:0 9px;font-size:13px}}
 @media(max-width:1000px){header button span,#menu b,#input span{display:none}header,footer{padding:4px 6px;gap:3px}#tools button{flex-direction:column;gap:2px;font-size:11px;min-width:65px}}
-@media(max-width:650px){header{overflow-x:auto}#title,.rule{display:none}header button,footer button{padding:0 8px}header button{flex:1 0 42px}footer .accent i{display:none}.welcome{padding:8px}#pending{font-size:11px}#menu i[data-icon=down]{display:none}}
-@media(max-height:460px){#startup{padding:6px}.welcome{padding:4px}h1,small,.identity{display:none}#progress{margin:12px 0}.startbuttons button{min-height:44px}}
+@media(max-width:800px){
+ header [data-act=save],.rule,#menu i[data-icon=down]{display:none}
+ header button,footer button{padding:0 7px}
+ #pending{font-size:11px}
+ footer .accent i{display:none}
+}
+@media(max-width:680px){
+ header [data-run="zoom.in"],header [data-run="zoom.out"],header [data-panel=help]{display:none}
+ #title{padding:0}
+ #pending{font-size:0;width:12px;min-width:12px;height:12px;min-height:12px;padding:0;background:#ffce80}
+ .welcome{padding:8px}
+}
+@media(max-width:480px){
+ header [data-act=open],header [data-run=redo],#saveDwg i{display:none}
+ #title{display:none}
+ header{justify-content:safe space-between}
+ #tools button{padding:0 5px;min-width:55px}
+ #digits{padding:4px;gap:3px;right:1vw}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-height:510px){
+ header,footer{padding:1px 5px;gap:2px}
+ #startup{padding:6px}
+ .welcome{padding:4px}
+ h1{margin:5px 0 8px;font-size:26px}
+ small,.identity{display:none}
+ #progress{margin:8px 0 14px;font-size:14px}
+ .startbuttons{gap:6px}
+ .startbuttons button,#retry button{min-height:44px;padding:0 12px;font-size:13px}
+ .panel{top:48px;max-height:calc(100% - 53px);padding:6px}
+ #more{bottom:48px;width:min(95vw,620px)}
+ #dwgDialog{padding:12px 16px;max-height:96vh;width:min(620px,95vw)}
+ #dwgDialog h2{font-size:17px}
+ #dwgInfo,.dialogActions,#dwgNotes{margin:8px 0 0;font-size:13px}
+ #dwgNotes{max-height:27vh}
+ .dialogActions{position:sticky;bottom:-12px;background:var(--surface);padding:5px 0}
+ #entry{padding:3px;gap:4px}
+ #entry button{padding:0 9px}
+ #digits{bottom:53px;max-height:calc(100vh - 53px);overflow:auto}
+ #message{bottom:52px;padding:6px 12px}
+}
+@media(max-height:290px){h1{display:none}.startbuttons button i{display:none}}
 

@@ -31,9 +31,52 @@ document.querySelectorAll('button[title]').forEach(b=>b.setAttribute('aria-label
 Object.entries({Arc:'ARC',Ellipse:'ELLIPSE',Polygon:'POLYGON',Copy:'COPY',Rotate:'ROTATE',Mirror:'MIRROR',Scale:'SCALE',Extend:'EXTEND',Fillet:'FILLET',Chamfer:'CHAMFER',Join:'JOIN',Stretch:'STRETCH',Text:'TEXT',Hatch:'HATCH',Distance:'DIST',Area:'AREA',Aligned:'DIMALIGNED',Radius:'DIMRADIUS'}).forEach(([name,cmd])=>{
  const b=document.createElement('button');b.dataset.cmd=cmd;b.textContent=name;$('#extra').append(b);
 });
-let ready=false, pan=false, timer, startupTimer, observing, currentName='Drawing', failed=false;
+let ready=false, pan=false, timer, startupTimer, observing, currentName='Drawing';
 let openPanel=null, busy=false, dirty=false, transfer=false;
-let penOnly=localStorage.getItem('slate.pen')!=='touch';
+let penOnly=localStorage.getItem('slate.pen')==='pen';
+let graphicsLimit=8192, retried=false, compactPreference=null, savedPanels=null, tightSpace=false;
+const stage=$('main');
+function fitSurface(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return;
+ const maxSize=Math.floor(graphicsLimit/window.devicePixelRatio);
+ const scale=Math.min(1,maxSize/Math.max(w,h));
+ editor.style.width=scale===1?'100%':w*scale+'px';
+ editor.style.height=scale===1?'100%':h*scale+'px';
+ editor.style.transform=scale===1?'none':'scale('+(1/scale)+')';
+ const compact=w*scale<=1000||h*scale<=410;
+ if(compact!==tightSpace){tightSpace=compact;updateWorkspace();}
+}
+window.slateGraphics=limit=>{graphicsLimit=limit;fitSurface();};
+function displayDetails(){
+ const cv=editor.contentDocument?.getElementById('cadcraft_canvas');
+ const info=bridge?.displayInfo?.();
+ $('#display').textContent=[info,cv&&ready?'Drawing surface '+cv.width+' × '+cv.height+' pixels':''].filter(Boolean).join(' · ');
+}
+const compactPanels={showPalettes:false,showToolsets:false,showToolbar:false,showViewcube:false,
+ showLayerList:false,showStatusBar:false};
+let layoutQueue=Promise.resolve();
+function updateWorkspace(){
+ layoutQueue=layoutQueue.then(async()=>{
+  if(!ready)return;
+  const compact=compactPreference??tightSpace;
+  if(compact===!!savedPanels)return;
+  let restore=savedPanels;
+  if(compact){
+   const {ui}=await api().request('ui.inspect',{});
+   if(!ui)return;
+   restore={};
+   for(const k of Object.keys(compactPanels))restore[k]=ui[k];
+  }
+  const result=await api().request('ui.set',compact?compactPanels:restore);
+  if(result?.error){message(result.error);return;}
+  savedPanels=compact?restore:null;
+  $('#panels').textContent=compact?'Show editor panels':'Hide editor panels';
+ }).catch(()=>message('Could not change the editor panels.'));
+ return layoutQueue;
+}
+new ResizeObserver(fitSurface).observe(stage);
+window.addEventListener('resize',fitSurface);
 $('#pen').setAttribute('aria-pressed',String(penOnly));
 function message(text){
  clearTimeout(timer);$('#message').textContent=String(text).slice(0,350);$('#message').hidden=false;
@@ -46,7 +89,10 @@ function dismiss(){
  openPanel=null;$('#shade').hidden=true;
  if(!entry.hidden){$('#command').blur();entry.hidden=true;$('#digits').hidden=true;}
 }
-function panel(name){dismiss();openPanel=$('#'+name);openPanel.hidden=false;$('#shade').hidden=false;}
+function panel(name){
+ dismiss();openPanel=$('#'+name);openPanel.hidden=false;$('#shade').hidden=false;
+ if(name==='help')displayDetails();
+}
 $('#shade').onclick=dismiss;
 window.slateBack=()=>{
  if(drawingFiles.back())return true;
@@ -59,20 +105,28 @@ function setPan(value){
  if(pan)message('Drag to pan. Tap Pan again to draw.');
 }
 function startError(error){
- clearTimeout(startupTimer);failed=true;ready=false;cover.hidden=false;
+ if(ready)return;
+ clearTimeout(startupTimer);
+ const reported=Number(/max_texture_dimension_2d.*?allowed\s+(\d+)/i.exec(String(error))?.[1]);
+ if(!retried&&reported>=2048&&reported<graphicsLimit){
+  retried=true;
+  $('#progress').textContent='Adjusting to this display…';
+  boot(reported);return;
+ }
+ cover.hidden=false;
  $('.startbuttons').hidden=true;$('#progress').textContent='Editor could not start. '+String(error).slice(0,230);
  $('#retry').hidden=false;
 }
-function boot(){
-  const mode=location.search.includes('cpu')?'cpu&webgl':location.search.includes('auto')?'':'webgl';
+function boot(limit=8192){
+ const mode=location.search.includes('cpu')?'cpu&webgl':location.search.includes('auto')?'':'webgl';
  startupTimer=setTimeout(()=>{if(!ready)startError('Update Android System WebView and check that WebGL 2 is available.');},60000);
- editor.addEventListener('load',()=>{
+ editor.onload=()=>{
    const w=editor.contentWindow;
    if(!w.document.getElementById('cadcraft_canvas'))return;
    w.addEventListener('unhandledrejection',e=>{if(!ready)startError(e.reason);});
    w.addEventListener('error',e=>{if(!ready&&e.message)startError(e.message);});
- });
- editor.src=pkg+'index.html?host=parent&'+mode;
+ };
+ editor.src='editor.html?host=parent&limit='+limit+'&'+mode;
 }
 const api=()=>editor.contentWindow.cadcraft;
 const execute=(command,params={})=>api().execute(command,params);
@@ -103,13 +157,13 @@ function receiveSave({bytes,name}){
  transfer=true;
  try{
   const data=new Uint8Array(bytes);
-  if(!bridge.begin(name,data.length))throw Error('Unable to stage this file. Check the tablet storage.');
+  if(!bridge.begin(name,data.length))throw Error('Unable to stage this file. Check device storage.');
   for(let i=0;i<data.length;i+=196608){
    let end=Math.min(i+196608,data.length),part='';
    for(let j=i;j<end;j+=16384)part+=String.fromCharCode.apply(null,data.subarray(j,Math.min(j+16384,end)));
    if(!bridge.append(btoa(part)))throw Error('File copy interrupted. Please try again.');
   }
-  if(!bridge.finishCopy())throw Error('Could not finish the copy. Check the tablet storage.');
+  if(!bridge.finishCopy())throw Error('Could not finish the copy. Check device storage.');
  }catch(e){
   bridge.abort();bridge.warn();message('File not saved. '+e.message);
  }finally{transfer=false;}
@@ -119,15 +173,16 @@ window.addEventListener('message',e=>{
  const m=e.data;
  switch(m.type){
   case 'cadcraft:ready':{
-   clearTimeout(startupTimer);ready=true;failed=false;
+   clearTimeout(startupTimer);ready=true;
    $('#retry').hidden=true;$('.startbuttons').hidden=false;
-   $('#progress').textContent='Start a drawing or open a DWG or DXF on your tablet.';
+   $('#progress').textContent='Start a drawing or open a DWG or DXF on this device.';
    bridge?.editorReady();
    const d=editor.contentDocument;
    observing=new MutationObserver(updateTitle);
    observing.observe(d.querySelector('title'),{childList:true,characterData:true,subtree:true});updateTitle();
    installGestures(editor.contentWindow,d.getElementById('cadcraft_canvas'));
    drawingFiles.connect(editor.contentWindow);
+   updateWorkspace();
    break;
   }
   case 'cadcraft:dirty':dirty=!!m.dirty;bridge?.changed(dirty);break;
@@ -160,6 +215,7 @@ async function perform(b) {
  }
  if(act==='retry'){location.replace(location.pathname+(location.search.includes('webgl')?'?auto':location.search.includes('auto')?'?cpu':'?webgl'));return;}
  if(!ready){message('The editor is starting.');return;}
+ if(act==='panels'){compactPreference=!savedPanels;await updateWorkspace();return;}
  if(act==='open'){pick.click();return;}
  if(act==='sampleDwg'){
   const response=await fetch('apartment.dwg');
@@ -266,6 +322,11 @@ function installGestures(w,canvas){
    }
    stop(e);
    if(e.type==='pointerdown'){
+    if(!penOnly&&localStorage.getItem('slate.pen')===null){
+     penOnly=true;
+     $('#pen').setAttribute('aria-pressed','true');
+     message('Pen detected. Fingers now pan. Tap Pen to draw with touch.');
+    }
     release();fingers.clear();penId=id;canvas.setPointerCapture(id);
     mode=pan?'pan':'drag';last=p;down(p,pan?1:0);
    }else if(id===penId){

@@ -18,7 +18,7 @@
   <button data-run="u" title="Undo"><i data-icon="undo"></i></button>
   <button data-run="redo" title="Redo"><i data-icon="redo"></i></button>
   <span class="rule"></span>
-  <button data-act="pen" id="pen" aria-pressed="true" title="Pen only for drafting"><i data-icon="pen"></i><span>Pen</span></button>
+  <button data-act="pen" id="pen" aria-pressed="false" title="Pen only for drafting"><i data-icon="pen"></i><span>Pen</span></button>
   <button data-act="pan" id="pan" aria-pressed="false" title="Drag to pan"><i data-icon="hand"></i><span>Pan</span></button>
   <button data-run="zoom.out" title="Zoom out"><i data-icon="minus"></i></button>
   <button data-run="zoom.in" title="Zoom in"><i data-icon="plus"></i></button>
@@ -38,7 +38,7 @@
         <button data-act="sampleDwg"><i data-icon="sample"></i>Sample DWG</button>
       </div>
       <div id="retry" hidden><button data-act="retry">Try another graphics mode</button></div>
-      <small>Tablet preview &nbsp; / &nbsp; Based on CADCraft 0.22.1</small>
+      <small>Android preview &nbsp; / &nbsp; Based on CADCraft 0.22.1</small>
     </div>
   </section>
 </main>
@@ -62,6 +62,7 @@
 <div id="shade" hidden></div>
 <aside id="files" class="panel" hidden>
   <h2>Drawing</h2>
+  <button data-act="panels"><i data-icon="fit"></i><span id="panels">Hide editor panels</span></button>
   <button data-act="new"><i data-icon="new"></i>New metric drawing</button>
   <button data-act="open"><i data-icon="folder"></i>Open DWG / DXF</button>
   <button data-act="sampleDwg"><i data-icon="sample"></i>Open sample DWG</button>
@@ -82,13 +83,15 @@
 </aside>
 <aside id="help" class="panel" hidden>
   <h2>Using SlateCAD <button data-act="close" aria-label="Close">×</button></h2>
-  <p><strong>Pen mode</strong> starts on. Use the stylus to draw, select objects and use the editor menus. A finger can pan without placing points. Pinch with two fingers to zoom. If your pen acts like a finger, tap Pen to allow touch drawing.</p>
+  <p id="display"></p>
+  <p><strong>Display</strong> uses landscape in either direction. Android controls the actual refresh rate. Tap the top left menu to show or hide editor panels. They start hidden on small screens.</p>
+  <p><strong>Touch and pen</strong> both work for drawing. The first stylus tap turns on Pen mode so a finger can pan without placing points. Tap Pen to switch modes. Your choice is remembered. Pinch with two fingers to zoom.</p>
   <p><strong>Draw</strong> by tapping a tool and picking points. Use Enter to finish or Esc to cancel. Swipe the bottom toolbar for more tools. Pan temporarily turns your pen into a hand tool. Fit shows the drawing extents.</p>
   <p><strong>Enter exact values</strong> with Input. Try Line, then enter <code>0,0</code> and <code>@100,0</code> separately. Tap Enter, then Fit. The small keypad includes angle and relative coordinate symbols. ABC opens the Android keyboard.</p>
-  <p><strong>Open DWG</strong> creates an editable DXF working copy on this tablet. The editor tab shows the working name. Use the top <strong>Save DWG</strong> button to export your edits to a new DWG. The editor’s own Save button saves DXF. An unsaved indicator can remain after a DWG export.</p>
+  <p><strong>Open DWG</strong> creates an editable DXF working copy on this device. The editor tab shows the working name. Use <strong>Save DWG</strong> to export your edits to a new DWG. The editor’s own Save button saves DXF. An unsaved indicator can remain after a DWG export.</p>
   <p><strong>Drawing compatibility</strong> depends on the file. External references, fonts, 3D solids, custom objects and dynamic blocks can change or be lost. Review the copy before using it. DWG files are limited to 32 MiB and their working DXF to 128 MiB.</p>
   <p><strong>Save DXF</strong> keeps an editable backup. Pick a destination and wait for confirmation. Pending holds unfinished saves inside the app. Save before leaving. There is no automatic recovery of unsaved edits.</p>
-  <p class="meta">SlateCAD 0.2.0 · Tablet preview<br>Includes CADCraft 0.22.1 and an apartment plan by the ArtCraft team and CADCraft contributors. DWG conversion uses craft-dwg and acadrust 0.6.9.</p>
+  <p class="meta">SlateCAD 0.3.0 · Android preview<br>Includes CADCraft 0.22.1 and an apartment plan by the ArtCraft team and CADCraft contributors. DWG conversion uses craft-dwg and acadrust 0.6.9.</p>
   <div id="legal"><button data-doc="LICENSE-MIT">MIT</button><button data-doc="LICENSE-APACHE">Apache 2.0</button><button data-doc="NOTICE">Notices</button><button data-doc="ATTRIBUTION.md">Credits</button><button data-doc="dwg">DWG licenses</button></div>
 </aside>
 <aside id="terms" class="panel" hidden><h2><span id="docTitle"></span><button data-panel="help">Back</button></h2><pre></pre></aside>

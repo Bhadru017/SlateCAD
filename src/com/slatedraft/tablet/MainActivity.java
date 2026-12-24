@@ -10,9 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
-import android.view.WindowInsets;
 import android.webkit.*;
-import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.*;
 import java.util.*;
@@ -26,6 +24,7 @@ public final class MainActivity extends Activity {
     private static final String START="https://"+DOMAIN+"/tablet/index.html";
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private WebView view;
+    private LandscapeWorkspace workspace;
     private ValueCallback<Uri[]> chooser;
     private File pendingDir, saving;
     private boolean dirty, inPicker, warned, ready;
@@ -40,20 +39,10 @@ public final class MainActivity extends Activity {
             File[] files=folder.listFiles(f->f.isFile() && !f.getName().equals(".partial"));
             if(files!=null && files.length==1) { saving=files[0]; inPicker=true; }
         }
-        FrameLayout frame=new FrameLayout(this);
-        frame.setBackgroundColor(Color.rgb(16,27,38));
-        if(Build.VERSION.SDK_INT>=35) {
-            frame.setOnApplyWindowInsetsListener((v,i)->{
-                android.graphics.Insets inset=i.getInsets(WindowInsets.Type.systemBars()|
-                    WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-                v.setPadding(inset.left,inset.top,inset.right,inset.bottom);
-                return WindowInsets.CONSUMED;
-            });
-        }
         view=new WebView(this);
         if(Build.VERSION.SDK_INT>=33) view.setAutoHandwritingEnabled(false);
-        frame.addView(view,new FrameLayout.LayoutParams(-1,-1));
-        setContentView(frame);
+        workspace=new LandscapeWorkspace(this,view);
+        setContentView(workspace);
         WebSettings settings=view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -88,7 +77,7 @@ public final class MainActivity extends Activity {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String page=r.getUrl().buildUpon().clearQuery().fragment(null).build().toString();
             if(r.isForMainFrame()) return !START.equals(page);
-            return !("https://"+DOMAIN+"/cadcraft-web-0.22.1/index.html").equals(page);
+            return !("https://"+DOMAIN+"/tablet/editor.html").equals(page);
         }
         @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request) {
             Uri uri=request.getUrl();
@@ -159,6 +148,7 @@ public final class MainActivity extends Activity {
         private FileOutputStream stream;
         private String title;
         private long remaining;
+        @JavascriptInterface public String displayInfo(){ return workspace.displayInfo; }
         @JavascriptInterface public void editorReady(){ runOnUiThread(()->{ready=true;refreshPending();}); }
         @JavascriptInterface public void changed(boolean value){ runOnUiThread(()->dirty=value); }
         @JavascriptInterface public void pending(){ runOnUiThread(MainActivity.this::showPending); }
@@ -261,12 +251,12 @@ public final class MainActivity extends Activity {
     }
     private void confirmExit(){
         String message=dirty||warned?"Unsaved drawing changes will be lost.":"Close the drawing workspace?";
-        if(!backlog().isEmpty()) message+="\nCopies in Pending will stay on this tablet.";
+        if(!backlog().isEmpty()) message+="\nCopies in Pending will stay on this device.";
         new AlertDialog.Builder(this).setTitle("Exit SlateCAD?").setMessage(message)
             .setNegativeButton("Keep editing",null).setPositiveButton("Exit",(d,i)->finish()).show();
     }
-    @Override protected void onPause(){view.onPause();super.onPause();}
-    @Override protected void onResume(){super.onResume();view.onResume();}
+    @Override protected void onPause(){workspace.pause();view.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();view.onResume();workspace.resume();}
     @Override protected void onDestroy(){
         if(chooser!=null) chooser.onReceiveValue(null);
         view.removeJavascriptInterface("SlateFiles");

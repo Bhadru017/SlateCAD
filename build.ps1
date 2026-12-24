@@ -35,7 +35,12 @@ $assets=Join-Path $projectDir 'assets'
 $compiled=Join-Path $workDir 'resources.zip'
 $rawApk=Join-Path $workDir 'packaged.apk'
 $aligned=Join-Path $workDir 'aligned.apk'
-$finalApk=Join-Path $OutputFolder 'SlateCAD-Tablet-0.2.0.apk'
+$finalApk=Join-Path $OutputFolder 'SlateCAD-0.3.0.apk'
+# The WebGL limit adapter in tablet/editor.js is specific to this exact release.
+$engine=Join-Path $assets 'cadcraft-web-0.22.1/cadcraft-web-7e0d515c7c30a290_bg.wasm'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $engine).Hash -ne '95681D06AD1AE054488EC74F8CE7722A7C7737446E9DF46FC3BD29D89DE94BE7') {
+    throw 'Unexpected CAD engine. Review the graphics limit adapter before upgrading the editor.'
+}
 foreach ($required in 'tablet/dwg/slate_dwg_bg.wasm','tablet/dwg/slate_dwg.js','tablet/dwg/NOTICES.txt','tablet/apartment.dwg') {
     if (!(Test-Path -LiteralPath (Join-Path $assets $required))) { throw "Missing $required. Run dwg/build.ps1 first." }
 }
